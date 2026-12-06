@@ -84,6 +84,30 @@ def test_cli_main(capsys):
     assert mock_code_agent.return_value.run.call_args.args == ("test_prompt",)
 
 
+def test_cli_missing_optional_tool_dependency_exits_cleanly(monkeypatch):
+    import builtins
+
+    real_import = builtins.__import__
+
+    def fake_import(name, *args, **kwargs):
+        if name == "ddgs":
+            raise ImportError("No module named 'ddgs'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", fake_import)
+    with patch("smolagents.cli.load_model", return_value="mock_model"), patch("smolagents.cli.CodeAgent") as agent:
+        from smolagents.cli import run_smolagent
+
+        with pytest.raises(SystemExit) as exc_info:
+            run_smolagent("test_prompt", ["web_search"], "InferenceClientModel", "test_model_id")
+
+    message = str(exc_info.value.code)
+    assert "web_search" in message
+    assert "pip install 'smolagents[toolkit]'" in message
+    assert "--tools" in message
+    agent.assert_not_called()
+
+
 def test_vision_web_browser_main():
     with patch("smolagents.vision_web_browser.helium"):
         with patch("smolagents.vision_web_browser.load_model") as mock_load_model:
