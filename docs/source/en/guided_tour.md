@@ -116,6 +116,8 @@ smolagent "Plan a trip to Tokyo, Kyoto and Osaka between Mar 28 and Apr 7."  --m
 smolagent
 ```
 
+If the `smolagent` command is not available, for example because it is not on your `PATH`, you can run the same CLI with `python -m smolagents` and the same arguments.
+
 ## Building your agent
 
 To initialize a minimal agent, you need at least these two arguments:
