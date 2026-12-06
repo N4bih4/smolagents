@@ -240,7 +240,16 @@ def run_smolagent(
             available_tools.append(Tool.from_space(space_id=tool_name, name=space_name, description=description))
         else:
             if tool_name in TOOL_MAPPING:
-                available_tools.append(TOOL_MAPPING[tool_name]())
+                try:
+                    available_tools.append(TOOL_MAPPING[tool_name]())
+                except ImportError as e:
+                    # Default tools such as `web_search` need packages from the `toolkit` extra,
+                    # which a plain `pip install smolagents` does not include.
+                    raise SystemExit(
+                        f"Error: the '{tool_name}' tool needs an optional dependency that is not installed ({e}).\n"
+                        "Install it with: pip install 'smolagents[toolkit]', "
+                        "or choose other tools with --tools (e.g. --tools python_interpreter)."
+                    ) from e
             else:
                 raise ValueError(f"Tool {tool_name} is not recognized either as a default tool or a Space.")
 
